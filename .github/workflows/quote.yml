@@ -81,6 +81,13 @@ jobs:
         # The leaderboard site being down shouldn't stop the quote from updating.
         continue-on-error: true
         run: python scripts/update_rank.py
+      - name: Update the commits by repo chart
+        if: steps.admin.outputs.run == 'true'
+        # A GitHub API hiccup shouldn't stop the quote from updating either.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/update_commits.py
       # If the latest commit is yesterday's quote, replace it instead of stacking a new one,
       # so old quotes don't pile up in the commit history.
       - name: Commit if it changed

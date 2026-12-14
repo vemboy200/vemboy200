@@ -1,0 +1,82 @@
+"""Draw vemboy200's commits from the past year, split by repo, as commits.svg."""
+
+import json
+import subprocess
+from html import escape
+from pathlib import Path
+
+OUT = Path("commits.svg")
+USER = "vemboy200"
+TOP = 8  # repos shown by name, the rest go into "other repos"
+
+QUERY = """
+query($login: String!) {
+  user(login: $login) {
+    contributionsCollection {
+      totalCommitContributions
+      restrictedContributionsCount
+      commitContributionsByRepository(maxRepositories: 100) {
+        repository { name owner { login } }
+        contributions { totalCount }
+      }
+    }
+  }
+}
+"""
+
+# The gh CLI is on GitHub's runners and signs in with GH_TOKEN there, or with your own login locally.
+result = subprocess.run(
+    ["gh", "api", "graphql", "-f", f"query={QUERY}", "-f", f"login={USER}"],
+    capture_output=True, text=True, check=True,
+)
+collection = json.loads(result.stdout)["data"]["user"]["contributionsCollection"]
+
+rows = []
+for item in collection["commitContributionsByRepository"]:
+    repo = item["repository"]
+    # Own repos by name only, other people's with the owner in front.
+    name = repo["name"] if repo["owner"]["login"] == USER else f"{repo['owner']['login']}/{repo['name']}"
+    rows.append((name, item["contributions"]["totalCount"]))
+rows.sort(key=lambda row: -row[1])
+
+shown, rest = rows[:TOP], rows[TOP:]
+if rest:
+    shown.append((f"{len(rest)} other repos", sum(count for _, count in rest)))
+# Commits to private repos only come as a total, without repo names.
+if collection["restrictedContributionsCount"]:
+    shown.append(("private repos", collection["restrictedContributionsCount"]))
+
+total = sum(count for _, count in shown)
+biggest = max(count for _, count in shown)
+
+WIDTH, LABEL_W, BAR_X, BAR_MAX, ROW_H, TOP_PAD = 495, 230, 240, 190, 26, 52
+height = TOP_PAD + ROW_H * len(shown) + 14
+
+parts = [
+    f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" viewBox="0 0 {WIDTH} {height}" role="img" aria-labelledby="title">',
+    f'<title id="title">{escape(USER)}\'s commits by repo, past year: {total}</title>',
+    "<style>",
+    "text { font: 400 13px 'Segoe UI', Ubuntu, Sans-Serif; fill: #333; }",
+    ".head { font-weight: 600; font-size: 18px; fill: #2f80ed; }",
+    ".count { fill: #666; }",
+    ".card { fill: #fffefe; stroke: #e4e2e2; }",
+    ".bar { fill: #2f80ed; }",
+    "@media (prefers-color-scheme: dark) {",
+    "  text { fill: #c9d1d9; } .count { fill: #8b949e; } .head { fill: #58a6ff; }",
+    "  .card { fill: #0d1117; stroke: #30363d; } .bar { fill: #58a6ff; }",
+    "}",
+    "</style>",
+    f'<rect class="card" x="0.5" y="0.5" rx="4.5" width="{WIDTH - 1}" height="{height - 1}"/>',
+    f'<text class="head" x="25" y="34">Commits by repo (past year): {total}</text>',
+]
+for i, (name, count) in enumerate(shown):
+    y = TOP_PAD + i * ROW_H
+    bar = max(2, round(BAR_MAX * count / biggest))
+    label = name if len(name) <= 30 else name[:29] + "…"
+    parts.append(f'<text x="25" y="{y + 14}">{escape(label)}</text>')
+    parts.append(f'<rect class="bar" x="{BAR_X}" y="{y + 3}" width="{bar}" height="14" rx="3"/>')
+    parts.append(f'<text class="count" x="{BAR_X + bar + 6}" y="{y + 14}">{count}</text>')
+parts.append("</svg>")
+
+OUT.write_text("\n".join(parts) + "\n")
+print(f"{total} commits in {len(rows)} repos")
