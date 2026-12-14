@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 
@@ -20,23 +21,42 @@ query($login: String!) {
         contributions { totalCount }
       }
     }
+    repositories(first: 100, isFork: true, privacy: PUBLIC, ownerAffiliations: OWNER) {
+      nodes { name parent { nameWithOwner } }
+    }
   }
 }
 """
 
-# The gh CLI is on GitHub's runners and signs in with GH_TOKEN there, or with your own login locally.
-result = subprocess.run(
-    ["gh", "api", "graphql", "-f", f"query={QUERY}", "-f", f"login={USER}"],
-    capture_output=True, text=True, check=True,
-)
-collection = json.loads(result.stdout)["data"]["user"]["contributionsCollection"]
+def gh(*args: str) -> str:
+    # The gh CLI is on GitHub's runners and signs in with GH_TOKEN there, or with your own login locally.
+    return subprocess.run(["gh", *args], capture_output=True, text=True, check=True).stdout
 
-rows = []
+
+user = json.loads(gh("api", "graphql", "-f", f"query={QUERY}", "-f", f"login={USER}"))["data"]["user"]
+collection = user["contributionsCollection"]
+
+counts = {}
 for item in collection["commitContributionsByRepository"]:
     repo = item["repository"]
+    counts[f"{repo['owner']['login']}/{repo['name']}"] = item["contributions"]["totalCount"]
+
+# GitHub leaves commits to forks out of its count, so count those straight from each public fork's
+# default branch. Commits that also landed upstream through a merged PR are already counted under
+# the original repo, so a fork and its original become one row with the bigger of the two numbers.
+since = (datetime.now(timezone.utc) - timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%SZ")
+for fork in user["repositories"]["nodes"]:
+    pages = gh("api", "--paginate", f"repos/{USER}/{fork['name']}/commits?author={USER}&since={since}&per_page=100", "--jq", "length")
+    mine = sum(int(n) for n in pages.split())
+    upstream = counts.pop(fork["parent"]["nameWithOwner"], 0) if fork["parent"] else 0
+    if max(mine, upstream):
+        counts[f"{USER}/{fork['name']}"] = max(mine, upstream)
+
+rows = []
+for full_name, count in counts.items():
+    owner, name = full_name.split("/")
     # Own repos by name only, other people's with the owner in front.
-    name = repo["name"] if repo["owner"]["login"] == USER else f"{repo['owner']['login']}/{repo['name']}"
-    rows.append((name, item["contributions"]["totalCount"]))
+    rows.append((name if owner == USER else full_name, count))
 rows.sort(key=lambda row: -row[1])
 
 shown, rest = rows[:TOP], rows[TOP:]

@@ -1,5 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="495" height="326" viewBox="0 0 495 326" role="img" aria-labelledby="title">
+<<<<<<< Updated upstream
 <title id="title">vemboy200's commits by repo, past year: 1220</title>
+=======
+<title id="title">vemboy200's commits by repo, past year: 2076</title>
+>>>>>>> Stashed changes
 <style>
 text { font: 400 13px 'Segoe UI', Ubuntu, Sans-Serif; fill: #333; }
 .head { font-weight: 600; font-size: 18px; fill: #2f80ed; }
@@ -12,6 +16,7 @@ text { font: 400 13px 'Segoe UI', Ubuntu, Sans-Serif; fill: #333; }
 }
 </style>
 <rect class="card" x="0.5" y="0.5" rx="4.5" width="494" height="325"/>
+<<<<<<< Updated upstream
 <text class="head" x="25" y="34">Commits by repo (past year): 1220</text>
 <text x="25" y="66">ClassDash</text>
 <rect class="bar" x="240" y="55" width="190" height="14" rx="3"/>
@@ -40,7 +45,37 @@ text { font: 400 13px 'Segoe UI', Ubuntu, Sans-Serif; fill: #333; }
 <text x="25" y="274">14 other repos</text>
 <rect class="bar" x="240" y="263" width="33" height="14" rx="3"/>
 <text class="count" x="279" y="274">82</text>
+=======
+<text class="head" x="25" y="34">Commits by repo (past year): 2076</text>
+<text x="25" y="66">homeconnect_local_hass</text>
+<rect class="bar" x="240" y="55" width="190" height="14" rx="3"/>
+<text class="count" x="436" y="66">704</text>
+<text x="25" y="92">ClassDash</text>
+<rect class="bar" x="240" y="81" width="128" height="14" rx="3"/>
+<text class="count" x="374" y="92">474</text>
+<text x="25" y="118">home-disconnect</text>
+<rect class="bar" x="240" y="107" width="34" height="14" rx="3"/>
+<text class="count" x="280" y="118">127</text>
+<text x="25" y="144">ha-ecovacs-winbot</text>
+<rect class="bar" x="240" y="133" width="32" height="14" rx="3"/>
+<text class="count" x="278" y="144">117</text>
+<text x="25" y="170">ha-classdash</text>
+<rect class="bar" x="240" y="159" width="16" height="14" rx="3"/>
+<text class="count" x="262" y="170">60</text>
+<text x="25" y="196">vemboy200</text>
+<rect class="bar" x="240" y="185" width="13" height="14" rx="3"/>
+<text class="count" x="259" y="196">48</text>
+<text x="25" y="222">Pyowershades</text>
+<rect class="bar" x="240" y="211" width="10" height="14" rx="3"/>
+<text class="count" x="256" y="222">38</text>
+<text x="25" y="248">home-disconnect-old</text>
+<rect class="bar" x="240" y="237" width="10" height="14" rx="3"/>
+<text class="count" x="256" y="248">36</text>
+<text x="25" y="274">24 other repos</text>
+<rect class="bar" x="240" y="263" width="68" height="14" rx="3"/>
+<text class="count" x="314" y="274">253</text>
+>>>>>>> Stashed changes
 <text x="25" y="300">private repos</text>
-<rect class="bar" x="240" y="289" width="88" height="14" rx="3"/>
-<text class="count" x="334" y="300">219</text>
+<rect class="bar" x="240" y="289" width="59" height="14" rx="3"/>
+<text class="count" x="305" y="300">219</text>
 </svg>
