@@ -1,6 +1,6 @@
 # GitHub stats
 
-[![vemboy200's GitHub stats](https://github-readme-stats.vercel.app/api?username=vemboy200&show_icons=true&show=reviews,prs_merged)](https://github.com/anuraghazra/github-readme-stats)
+[![vemboy200's GitHub stats](https://github-stats-extended.vercel.app/api?username=vemboy200&show_icons=true&show=reviews,prs_merged)](https://github.com/stats-organization/github-stats-extended)
 
 ## Commits by repo
 
